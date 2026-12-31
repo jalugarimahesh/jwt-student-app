@@ -16,8 +16,8 @@ if (!process.env.JWT_SECRET) {
 // CORS configuration
 const allowedOrigins = [
     "http://localhost:5173",
-    "https://jwt-student-1a0l0p7j3-mahesh-8986.vercel.app"
-];
+    process.env.CLIENT_URL
+].filter(Boolean);
 
 app.use(cors({
     origin: allowedOrigins,
