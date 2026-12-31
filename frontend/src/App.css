@@ -1,0 +1,211 @@
+
+/* Global Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f0f4f8;
+    color: #1e293b;
+}
+
+/* Main Container */
+.container {
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 35px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* Main Heading */
+.container h1 {
+    text-align: center;
+    color: #1e40af;
+    font-size: 30px;
+    margin-bottom: 25px;
+}
+
+/* Sub Headings */
+h2 {
+    color: #1e3a8a;
+    margin-bottom: 20px;
+}
+
+h3 {
+    color: #334155;
+    margin: 25px 0 15px;
+}
+
+/* Message */
+.message {
+    text-align: center;
+    color: #15803d;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* Login Form */
+.login {
+    max-width: 400px;
+    margin: 30px auto;
+    padding: 30px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.login h2 {
+    text-align: center;
+}
+
+/* Input Fields */
+input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 5px rgba(37, 99, 235, 0.2);
+}
+
+/* Buttons */
+button {
+    padding: 11px 20px;
+    margin: 5px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* Login Button */
+.login button {
+    width: 100%;
+    margin: 5px 0 0;
+    padding: 13px;
+}
+
+/* Dashboard */
+.container > div > p {
+    margin-bottom: 15px;
+    color: #475569;
+}
+
+/* Add Student Form */
+.add-form {
+    margin-top: 25px;
+    padding: 25px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.add-form h3 {
+    margin-top: 0;
+}
+
+.add-form input {
+    width: 48%;
+    margin-right: 1%;
+}
+
+/* Student Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    overflow: hidden;
+}
+
+thead {
+    background: #1e40af;
+    color: white;
+}
+
+th, td {
+    padding: 15px;
+    text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+tbody tr:hover {
+    background: #eff6ff;
+}
+
+/* Delete Button */
+td button {
+    background: #dc2626;
+    padding: 8px 15px;
+}
+
+td button:hover {
+    background: #b91c1c;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        margin: 15px;
+        padding: 20px;
+    }
+
+    .container h1 {
+        font-size: 23px;
+    }
+
+    .add-form input {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 9px 5px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 15px;
+    }
+
+    .login {
+        padding: 20px;
+    }
+
+    button {
+        font-size: 12px;
+    }
+}
