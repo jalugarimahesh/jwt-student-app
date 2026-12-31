@@ -1,27 +1,38 @@
 
+require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
-require("dotenv").config();
 
 const app = express();
 
-// Middleware
+// Check JWT secret
+if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is missing from environment variables");
+}
+
+// CORS configuration
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://jwt-student-1a0l0p7j3-mahesh-8986.vercel.app"
+];
+
 app.use(cors({
-    origin: [
-        "http://localhost:5173",
-        process.env.CLIENT_URL
-    ].filter(Boolean),
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 app.use(express.json());
 
-// Demo user storage
-// Replace with a database for permanent storage.
+// Temporary user storage
 const users = [];
+
+// Temporary student storage
+const students = [];
+let nextStudentId = 1;
 
 // Check server
 app.get("/", (req, res) => {
@@ -47,8 +58,10 @@ app.post("/api/register", async (req, res) => {
             });
         }
 
+        const normalizedEmail = email.toLowerCase();
+
         const existingUser = users.find(
-            user => user.email === email.toLowerCase()
+            user => user.email === normalizedEmail
         );
 
         if (existingUser) {
@@ -62,7 +75,7 @@ app.post("/api/register", async (req, res) => {
         const newUser = {
             id: Date.now().toString(),
             name,
-            email: email.toLowerCase(),
+            email: normalizedEmail,
             password: hashedPassword
         };
 
@@ -73,39 +86,50 @@ app.post("/api/register", async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Registration error:", error);
+
         res.status(500).json({
-            message: "Registration failed",
-            error: error.message
+            message: "Registration failed"
         });
     }
 });
 
 // Login API
 app.post("/api/login", async (req, res) => {
-    const { username, password } = req.body;
+    try {
+        const { username, password } = req.body;
 
-    if (!username || !password) {
-        return res.status(400).json({
-            message: "Username and password are required"
+        if (!username || !password) {
+            return res.status(400).json({
+                message: "Username and password are required"
+            });
+        }
+
+        // Demo credentials
+        if (username !== "admin" || password !== "admin123") {
+            return res.status(401).json({
+                message: "Invalid username or password"
+            });
+        }
+
+        const token = jwt.sign(
+            { username: "admin" },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        res.json({
+            message: "Login successful",
+            token
+        });
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        res.status(500).json({
+            message: "Login failed"
         });
     }
-
-    if (username !== "admin" || password !== "admin123") {
-        return res.status(401).json({
-            message: "Invalid username or password"
-        });
-    }
-
-    const token = jwt.sign(
-        { username: "admin" },
-        process.env.JWT_SECRET,
-        { expiresIn: "1d" }
-    );
-
-    res.json({
-        message: "Login successful",
-        token
-    });
 });
 
 // JWT Authentication Middleware
@@ -120,50 +144,32 @@ const authenticateToken = (req, res, next) => {
         });
     }
 
-    jwt.verify(
-        token,
-        process.env.JWT_SECRET,
-        (error, decoded) => {
-            if (error) {
-                return res.status(403).json({
-                    message: "Invalid or expired token"
-                });
-            }
-
-            req.user = decoded;
-            next();
+    jwt.verify(token, process.env.JWT_SECRET, (error, decoded) => {
+        if (error) {
+            return res.status(403).json({
+                message: "Invalid or expired token"
+            });
         }
-    );
+
+        req.user = decoded;
+        next();
+    });
 };
 
 // Protected Dashboard API
 app.get("/api/dashboard", authenticateToken, (req, res) => {
-    const user = users.find(u => u.id === req.user.id);
-
-    if (!user) {
-        return res.status(404).json({
-            message: "User not found"
-        });
-    }
-
     res.json({
         message: "Welcome to your dashboard!",
         user: {
-            id: user.id,
-            name: user.name,
-            email: user.email
+            username: req.user.username
         }
     });
 });
 
-// Temporary student storage
-const students = [];
-let nextStudentId = 1;
-
 // GET all students
 app.get("/api/students", authenticateToken, (req, res) => {
     res.json({
-        students: students
+        students
     });
 });
 
@@ -214,10 +220,6 @@ app.delete("/api/students/:id", authenticateToken, (req, res) => {
 
 // Start server
 const PORT = process.env.PORT || 5000;
-
-if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is missing from environment variables");
-}
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
