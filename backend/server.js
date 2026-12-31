@@ -172,14 +172,32 @@ app.get("/api/students", authenticateToken, (req, res) => {
         students
     });
 });
+app.put("/api/test-update", (req, res) => {
+    res.json({
+        message: "PUT route is working!"
+    });
+});
 
 // ADD student
+// ADD STUDENT - with duplicate prevention
 app.post("/api/students", authenticateToken, (req, res) => {
-    const { name, course } = req.body;
+    const name = req.body.name?.trim();
+    const course = req.body.course?.trim();
 
     if (!name || !course) {
         return res.status(400).json({
             message: "Name and course are required"
+        });
+    }
+
+    const duplicate = students.some(student =>
+        student.name.toLowerCase() === name.toLowerCase() &&
+        student.course.toLowerCase() === course.toLowerCase()
+    );
+
+    if (duplicate) {
+        return res.status(409).json({
+            message: "This student already exists in this course!"
         });
     }
 
@@ -197,6 +215,47 @@ app.post("/api/students", authenticateToken, (req, res) => {
     });
 });
 
+// EDIT STUDENT
+// EDIT STUDENT
+app.put("/api/students/:id", authenticateToken, (req, res) => {
+    const id = Number(req.params.id);
+    const name = req.body.name?.trim();
+    const course = req.body.course?.trim();
+
+    if (!name || !course) {
+        return res.status(400).json({
+            message: "Name and course are required"
+        });
+    }
+
+    const student = students.find(s => Number(s.id) === id);
+
+    if (!student) {
+        return res.status(404).json({
+            message: "Student not found"
+        });
+    }
+
+    const duplicate = students.some(s =>
+        Number(s.id) !== id &&
+        s.name.toLowerCase() === name.toLowerCase() &&
+        s.course.toLowerCase() === course.toLowerCase()
+    );
+
+    if (duplicate) {
+        return res.status(409).json({
+            message: "This student record already exists"
+        });
+    }
+
+    student.name = name;
+    student.course = course;
+
+    res.json({
+        message: "Student updated successfully",
+        student
+    });
+});
 // DELETE student
 app.delete("/api/students/:id", authenticateToken, (req, res) => {
     const studentId = Number(req.params.id);
